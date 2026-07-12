@@ -1,0 +1,165 @@
+<script>
+  import { Bell, Upload, Search, Plus } from 'lucide-svelte';
+let { data } = $props();
+  const mentors = [
+    { name: 'Sarah Jenkins', interns: 12 },
+    { name: 'David Chen', interns: 8 },
+    { name: 'Elena Rodriguez', interns: 15 }
+  ];
+
+  const logs = [
+    { time: '2 mins ago', title: "New intern 'Marcus G.' added", subtitle: 'Verified by Admin', type: 'green' },
+    { time: '15 mins ago', title: 'Mentorship cycle updated', subtitle: 'System Refresh', type: 'blue' },
+    { time: '1 hour ago', title: 'MIT partnership renewed', subtitle: 'Strategic Action', type: 'purple' },
+    { time: '3 hours ago', title: 'Server maintenance schedule', subtitle: 'Warning', type: 'red' }
+  ];
+
+</script>
+
+{#if data.role === 'admin'}
+<main class="main">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <h1>Overview</h1>
+
+    <div class="search">
+      <Search size={18} />
+      <input type="search" placeholder="Search interns or mentors..." />
+    </div>
+
+    <div class="top-actions">
+      <Bell size={20} class="bell" />
+      <div class="profile">
+        <span>Alex Rivera</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOP CARDS -->
+  <section class="cards">
+
+    <div class="card">
+      <p class="card-title">TOTAL INTERNS</p>
+      <h1>150</h1>
+      <span>Over 3 Years</span>
+    </div>
+
+    <div class="card">
+      <p class="card-title">ACTIVE MENTORS</p>
+      <h1>20</h1>
+      <span>Currently Assigned</span>
+    </div>
+
+    <div class="card school">
+      <p class="card-title">SCHOOL REPRESENTATION</p>
+
+      <div class="school-box">
+        <div class="cube">Top 3 Inst.</div>
+
+        <ul>
+          <li>Stanford (45%)</li>
+          <li>MIT (30%)</li>
+          <li>Oxford (25%)</li>
+        </ul>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- MIDDLE GRID (IMPORTANT FIX) -->
+  <section class="middle-grid">
+
+    <!-- PERFORMANCE -->
+    <div class="performance">
+      <div class="section-head">
+        <div>
+          <h2>Mentors Performance</h2>
+          <p>Intern allocation per mentor</p>
+        </div>
+        <a href="">View Detailed Report →</a>
+      </div>
+
+      <div class="mentor-list">
+        {#each mentors as mentor (mentor.id)}
+          <div class="mentor">
+            <div class="mentor-info">
+              <div class="mentor-top">
+                <h3>{mentor.name}</h3>
+                <span>{mentor.interns} Interns</span>
+              </div>
+
+              <div class="progress">
+                <div
+                  class="progress-fill"
+                  style="width: {mentor.interns * 6}%"
+                ></div>
+              </div>
+            </div>
+          </div>
+        {/each}
+      </div>
+    </div>
+
+    <!-- SYSTEM CONFIG -->
+    <div class="config">
+      <h2>System Configuration</h2>
+      <p>Manage global platform settings</p>
+
+      <div class="config-group">
+        <label for="logo">COMPANY LOGO</label>
+        <div class="upload-box">
+          <Upload size={18} />
+          <div>
+            <h4>Upload new logo</h4>
+            <span>PNG or SVG up to 2MB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="config-group">
+        <label for="address">COMPANY ADDRESS</label>
+        <div class="input-box">
+          123 Innovation Way, Tech Park, CA 94043
+        </div>
+      </div>
+
+      <div class="config-group">
+        <label for="email">SYSTEM EMAIL</label>
+        <div class="input-box">
+          notifications@interntrack.com
+        </div>
+      </div>
+
+      <button>Save Configurations</button>
+    </div>
+
+  </section>
+
+  <!-- AUDIT LOG (FULL WIDTH BOTTOM) -->
+  <section class="audit">
+
+    <div class="audit-head">
+      <h2>Audit Log</h2>
+      <span>Live Feed</span>
+    </div>
+
+    <div class="audit-grid">
+      {#each logs as log (log)}
+        <div class={"audit-card " + log.type}>
+          <small>{log.time}</small>
+          <h3>{log.title}</h3>
+          <p>{log.subtitle}</p>
+        </div>
+      {/each}
+    </div>
+  </section>
+
+
+  <!-- FLOAT BUTTON -->
+  <button class="float-btn">
+    <Plus size={24} />
+  </button>
+{/if}
+</main>
+
