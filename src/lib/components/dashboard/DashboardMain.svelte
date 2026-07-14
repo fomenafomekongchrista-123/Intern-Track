@@ -5,12 +5,23 @@
     CheckCircle,
     ClipboardList,
     CalendarDays,
-    FileText
+    FileText,
+    Search
   } from 'lucide-svelte';
 
   let { data } = $props();
 </script>
 <div class="page">
+    <div class="search-box">
+    <Search size={18} />
+      <input placeholder="Search interns or mentors..." />
+      </div>
+
+    <div class="profile">
+      <span>Alex Rivers</span>
+    
+  </div>
+
 
   <h1 class="title">Mentor Dashboard</h1>
 

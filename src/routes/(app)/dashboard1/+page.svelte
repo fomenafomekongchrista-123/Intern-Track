@@ -1,10 +1,16 @@
- <script>
-  import Sidebar from '$lib/components/dashboard/Sidebar.svelte';
+<script>
+
   import DashboardMain1 from '$lib/components/dashboard/DashboardMain1.svelte';
   import '../../../styles/+page1.css';
-</script>
 
-<div class="page">
-  <Sidebar />
-  <DashboardMain1 />
-</div> 
+  let { data } = $props();
+</script>
+<div class="dashboard-layout">
+
+  
+
+  <main class="dashboard-content">
+    <DashboardMain1 {data}/>
+  </main>
+
+</div>

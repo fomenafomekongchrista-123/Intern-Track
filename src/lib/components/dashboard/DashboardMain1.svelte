@@ -1,3 +1,11 @@
+
+<script>
+import {
+    Search
+  } from 'lucide-svelte';
+
+  let { data } = $props();
+</script>
 <div class="page">
 
   <!-- HEADER -->
@@ -5,6 +13,7 @@
     <h1>Overview</h1>
 
     <div class="search-box">
+    <Search size={18} />
       <input placeholder="Search interns or mentors..." />
     </div>
 

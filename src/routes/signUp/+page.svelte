@@ -2,7 +2,8 @@
 	import { goto } from '$app/navigation';
 	import {
 		User,
-		Lock,
+		Eye,
+		EyeOff,
 		GraduationCap,
 		UserCog,
 		ShieldCheck
@@ -127,7 +128,7 @@
 
 				<div class="input-box">
 					<input
-						type="text"
+						type="email"
 						placeholder="Enter your email"
 						bind:value={email}
 						required
@@ -135,17 +136,35 @@
 					</div>
 				<label for="pass">Password</label>
 
-				<div class="input-box">
-					<input
-						type={showPass ? 'text' : 'password'}
-						placeholder="••••••••"
-						bind:value={password}
-						
-						required
-					/>
+<div class="input-box">
 
-					<Lock size={20} />
-				</div>
+    <input
+        id="pass"
+        type={showPass ? 'text' : 'password'}
+        placeholder="••••••••"
+        bind:value={password}
+        required
+    />
+
+
+
+    {#if showPass}
+        <EyeOff
+            size={20}
+            class="eye"
+            onmouseenter={() => showPass = true}
+            onmouseleave={() => showPass = false}
+        />
+    {:else}
+        <Eye
+            size={20}
+            class="eye"
+            onmouseenter={() => showPass = true}
+            onmouseleave={() => showPass = false}
+        />
+    {/if}
+
+</div>
 
 				<label for="role">Select Role</label>
 
@@ -308,6 +327,10 @@
 		width: 100%;
 		font-size: 15px;
 	}
+	.eye {
+    cursor: pointer;
+    right: 40px;
+}
 
 	/* ROLE BUTTONS */
 

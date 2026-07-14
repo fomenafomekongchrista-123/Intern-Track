@@ -1,4 +1,4 @@
-```svelte
+
 <script>
   import {
     Bell,
@@ -12,9 +12,9 @@
 
   let { data } = $props();
 
-  const intern = data?.intern ?? {};
-  const tasks = data?.tasks ?? [];
-  const user = data?.user ?? {};
+	let intern = $derived(data?.intern ?? {});
+	let tasks = $derived(data?.tasks ?? []);
+	let user = $derived(data?.user ?? {});
 
   let activeTab = $state('all');
 
@@ -210,7 +210,7 @@
             </div>
           </div>
 
-          <button class="btn-submit">
+          <button  type="submit" class="btn-submit">
             Submit Report
           </button>
         </div>
@@ -246,7 +246,7 @@
 
         <div class="task-list">
 
-          {#each displayed as task}
+          {#each displayed as task (task)}
 
             <div class="task-row">
 
@@ -298,7 +298,7 @@
 
         <div class="encourage">
           <div class="enc-title">
-            Great work {user?.name ?? ''}
+            Great work {user?.fullname ?? ''}
           </div>
 
           <div class="enc-sub">
@@ -337,7 +337,7 @@
     justify-content: space-between;
     align-items: center;
   }
-
+ 
   .brand {
     font-weight: 700;
     font-size: 1.2rem;
@@ -400,7 +400,9 @@
     background: white;
     border-radius: 14px;
     padding: 1.5rem;
+    border: 1px solid rgb(71, 71, 221);
   }
+
 
   .detail-item {
     display: flex;

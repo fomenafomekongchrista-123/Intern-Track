@@ -4,7 +4,7 @@
 import {enhance} from '$app/forms';
 import {goto} from '$app/navigation';
 
- import Sidebar from '$lib/components/dashboard/Sidebar.svelte';
+
  let { data,form } = $props();
  import {
     Search
@@ -43,12 +43,12 @@ function status(status){
 
 </script>
 <div class="page">
-<Sidebar />
+
 
 <!--intern Modal-->
 {#if showModal}
-<div class="modal-overlay" role="button" tabindex="0" onclick={()=>showModal=false} onkeydown={()=>showModal=false}>>
-  <div class="modal" role="dialog" onclick={(e)=>e.stopPropagation()} onkeydown={(e)=>e.stopPropagation()}>
+<div class="modal-overlay" role="button" tabindex="0" onclick={()=>showModal=false} onkeydown={()=>showModal=false}>
+  <div class="modal" role="dialog"  tabindex="-1" onclick={(e)=>e.stopPropagation()} onkeydown={(e)=>e.stopPropagation()}>
   <div class="modal-header">
     <h2>Add New Intern</h2>
     <button class="modal-close" onclick={()=>showModal=false}>X</button>
@@ -61,10 +61,19 @@ function status(status){
   <div class="alert error">{form.success}</div>
   
   {/if}
-  </div>
-  <form method="POST" action="?/addIntern" use:enhance={() =>{return ({result})=>{
-      if (result.type==='success')showModal=false;
-    };}}>
+  
+  <form
+	method="POST"
+
+	use:enhance={({ form }) => {
+		return async ({ update, result }) => {
+			if (result.type === 'success') {
+				await update();
+				showModal = false;
+			}
+		};
+	}}
+>
     <div class="form-grid">
       <div class="field">
         <label for="name">Full Name</label>
@@ -72,23 +81,30 @@ function status(status){
       </div>
       <div class="field">
         <label for="name">Email</label>
-        <input name="email" type="email" placeholder="interns email" required />
+        <input type="email" name="email"  placeholder="interns email" required />
       </div>
       <div class="field">
         <label for="name">School</label>
-        <input name="school" type="text" placeholder="interns school" required />
+        <input type="text" name="school"  placeholder="interns school" required />
       </div>
       <div class="field">
         <label for="name">Cohort Year</label>
-        <input name="cohort" type="number" placeholder="year" />
+        <input
+    type="number"
+    name="cohort"
+    min="2000"
+    max="2100"
+    placeholder="2026"
+    required
+/>
       </div>
       <div class="field">
         <label for="name">Start Date</label>
-        <input name="start_date" type="date" placeholder="Enter the end date">
+        <input  type="date" name="start_date"  placeholder="Enter the end date">
       </div>
       <div class="field">
         <label for="name">End Date</label>
-        <input name="end_date" type="text" placeholder="Enter your name">
+        <input type="date" name="end_date" placeholder="Enter the end date">
       </div>
       <div class="field">
         <label for="name">Mentor</label>
@@ -111,17 +127,19 @@ function status(status){
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-secondary"onclick={()=>showModal=false}>Cancel</button>
-      <button type="button" class="btn-primary"onclick={()=>showModal=false}>Add Interns</button>
+      <button type="submit" class="btn-primary">Add Interns</button>
     </div>
   </form>
   </div>
+  </div>
 {/if}
+
   <!-- Main Content -->
   <main class="main-content">
     <!-- Top Bar -->
     <div class="topbar">
       
-      <div class="search">
+      <div class="search-box">
           <Search size={18} />
         <input type="search" placeholder="Search records..." />
       </div>
@@ -135,10 +153,7 @@ function status(status){
             <p>ADMin</p>
           </div>
 
-          <img
-            src="https://i.pravatar.cc/60"
-            alt="profile"
-          />
+          
         </div>
       </div>
     </div>
@@ -150,7 +165,7 @@ function status(status){
         <h1>Active Interns</h1>
       </div>
 
-      <button class="btn-primary" onclick={()=>showModal=true}>
+      <button class="btn-primary" onclick={() => showModal=true}>
         👥 Add New Intern
       </button>
     </div>
@@ -160,7 +175,7 @@ function status(status){
       <div class="filter-group">
         <label for="year">YEAR</label>
         <select bind:value={selectedYear}>
-        {#each years as y}
+        {#each years as y(y)}
           <option value={y}>{y}</option>
         {/each}
           
@@ -171,8 +186,8 @@ function status(status){
         <label for="mentor">MENTOR</label>
         <select bind:value={selectedMentor}>
         <option value="all"> All Mentors</option>
-        {#each mentors as m}
-          <option value={m.id}>{m.name}</option>
+        {#each mentors as m (m)}
+          <option value={m.id}>{m.fullname}</option>
         {/each}
         </select>
       </div>
@@ -190,7 +205,7 @@ function status(status){
       <div class="filter-group">
         <label for="establishment">ESTABLISHMENT</label>
         <select bind:value={selectedYear}>
-        {#each schools as s}
+        {#each schools as s(s)}
           <option value={s}>{s}</option>
         {/each}
         </select>
@@ -225,7 +240,7 @@ function status(status){
                   </div>
 
                   <div>
-                    <h3>{intern.name}</h3>
+                    <h3>{intern.fullname}</h3>
                     <p>{intern.email}</p>
                   </div>
                 </div>
@@ -245,10 +260,10 @@ function status(status){
 
               <td>
                 <div class="mentor-cell">
-                {#if intern.mentor_name}
+                {#if intern.mentor_fullname}
                   <div class="mentor-avatar">👤</div>
-                  {initials (intern.mentor_name)}
-                  <span>{intern.mentor_name}</span>
+                  {initials (intern.mentor_fullname)}
+                  <span>{intern.mentor_fullname}</span>
                   {:else}
                   <span class="no-mentor">No Mentor Assigned</span>
                   {/if}
@@ -313,74 +328,6 @@ function status(status){
 }
 
 
-
- 
-   /* .sidebar {
-    width: 260px;
-    background: #eef1f7;
-    padding: 40px 18px;
-    border-right: 1px solid #e2e7f0;
-  } 
-
-  .side-bar {
-  width: 150px;
-  background: #F1F5F9;
-  padding: 20px;
-  box-shadow: 2px 0 5px rgba(0,0,0,0.1);
-  display: flex;
-  flex-direction: column;
-  
-  margin-top: 0%;
-}
-.logo {
-  font-size: 24px;
-  margin-bottom: 10px;
-  color: #333;
-}
-
-  .side-bar h2 {
-  font-size: 14px;
-  color: #1248EE;
-  margin-bottom: 30px;
-  font-weight: normal;
-} 
-
-  .nav-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.nav-buttons button {
-  padding: 12px 16px;
-  border: none;
-  border-radius: 8px;
-  background: #f5f5f500;
-  color: #666;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.2s;
-} 
-  .nav-buttons button {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px;
-    border-radius: 14px;
-    color: #4d5b75;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  
-.nav-buttons button:hover {
-  background: #e0e0e0;
-}
-
-.nav-buttons button.active {
-  background: #DBEAFE;
-  color: #1248EE;
-} */
-
   /* Main */
 
   .main-content {
@@ -393,28 +340,19 @@ function status(status){
     justify-content: space-between;
     align-items: center;
   }
-  .search{
-    flex: 1;
-    max-width: 420px;
-    background: #f1f3fb;
-    height: 52px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    padding: 0 16px;
-    gap: 10px;
-    color: #9aa3b2;
-  }
-  /* .search-box input {
-    width: 350px;
-    height: 35px;
-    border-radius: 14px;
-    border: 1px solid #e2e6ef;
-    padding: 0 20px;
-    font-size: 16px;
-    background: white;
-    outline: none;
-  } */
+  .search-box{
+  flex:1;
+}
+
+.search-box input{
+  width:100%;
+  max-width:350px;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#eef2ff;
+}
+ 
 
   .profile {
     display: flex;
@@ -473,10 +411,18 @@ function status(status){
     font-size: 30px;
     color: #101828;
   }
+  .modal-close{
+    margin-left: auto;
+    height: 50px;
+    padding: 0 20px;
+    border-radius: 12px;
+    border: 1px solid #d7deea;
+    background: rgb(228, 91, 91);
+  }
 
-  .add-btn {
+
+  .btn-primary {
     background: #1741bf;
-    
     color: white;
     border: none;
     padding: 10px 18px;
@@ -486,6 +432,111 @@ function status(status){
     cursor: pointer;
     box-shadow: 0 10px 20px rgba(23, 65, 191, 0.2);
   }
+  .btn-secondary{
+    background: #cf3d3d;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    z-index:999;
+}
+
+.modal{
+
+    width:800px;
+
+    max-width:95%;
+
+    background:white;
+
+    border-radius:20px;
+
+    padding:30px;
+
+    box-shadow:0 20px 60px rgba(0,0,0,.25);
+
+}
+
+@keyframes popup{
+
+    from{
+        transform:scale(.9);
+        opacity:0;
+    }
+
+    to{
+        transform:scale(1);
+        opacity:1;
+    }
+
+}
+.form-grid{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:20px;
+
+    margin-top:20px;
+
+}
+
+.field{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.field label{
+
+    margin-bottom:8px;
+
+    font-weight:600;
+
+}
+
+.field input,
+.field select{
+
+    padding:14px;
+
+    border:1px solid #ddd;
+
+    border-radius:10px;
+
+    font-size:15px;
+
+}
+ .modal-actions{
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    gap:15px;
+
+    margin-top:30px;
+    border-radius: 5px;
+    border: none;
+
+}
+
 
   /* Filters */
 
@@ -498,7 +549,7 @@ function status(status){
     gap: 24px;
     align-items: flex-end;
   }
-
+ 
   .filter-group {
     display: flex;
     flex-direction: column;
@@ -522,7 +573,7 @@ function status(status){
     outline: none;
   }
 
-  .filter-btn {
+  .btn-apply {
     margin-left: auto;
     height: 50px;
     padding: 0 20px;

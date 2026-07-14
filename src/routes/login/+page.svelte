@@ -1,12 +1,12 @@
 <script>
   import { goto } from '$app/navigation';
-  import { User, Lock } from 'lucide-svelte';
+  import { User,Eye,EyeOff } from 'lucide-svelte';
 
   let username = $state('');
   let password = $state('');
   let error = $state('');
   let loading = $state(false);
-  let showPassword = $state(false);
+  let showPass = $state(false);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -93,18 +93,35 @@ if (currentRole === 'admin') {
 
 				<label for="pass">Password</label>
 
-				<div class="input-box">
-					<input
-						type={showPassword ? 'text' : 'password'}
-						placeholder="••••••••"
-						bind:value={password}
-						
-						required
-					/>
+<div class="input-box">
 
-					<Lock size={20} />
-				</div>
+    <input
+        id="pass"
+        type={showPass ? 'text' : 'password'}
+        placeholder="••••••••"
+        bind:value={password}
+        required
+    />
 
+
+
+    {#if showPass}
+        <EyeOff
+            size={20}
+            class="eye"
+            onmouseenter={() => showPass = true}
+            onmouseleave={() => showPass = false}
+        />
+    {:else}
+        <Eye
+            size={20}
+            class="eye"
+            onmouseenter={() => showPass = true}
+            onmouseleave={() => showPass = false}
+        />
+    {/if}
+
+</div>
 				
 
 				{#if error}

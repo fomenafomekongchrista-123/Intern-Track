@@ -1,5 +1,13 @@
 <script>
-
+  import {
+    Send,
+    MoreHorizontal,
+    CalendarDays,
+    CheckCircle2,
+    Star,
+    Lightbulb
+  } from 'lucide-svelte';
+  let showTaskForm =$state(false);
   let { data } = $props();
 
   let intern = data?.intern;
@@ -15,28 +23,30 @@
       : []
   );
 
-  function priorityClass(p) {
-    return { HIGH:'pri-high', NORMAL:'pri-normal', LOW:'pri-low' }[p] ?? '';
+  function priorityClass(priority) {
+    return {
+      HIGH: 'pri-high',
+      NORMAL: 'pri-normal',
+      LOW: 'pri-low'
+    }[priority] ?? '';
   }
 
   function initials(name) {
-    return name?.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) ?? '?';
-  }
-</script>
-  function priorityClass(p) {
-    return { HIGH:'pri-high', NORMAL:'pri-normal', LOW:'pri-low' }[p] ?? '';
-  }
-  function initials(name) {
-    return name?.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) ?? '?';
+    return name
+      ?.split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2) ?? '?';
   }
 </script>
 
 <div class="page">
   <!-- Header -->
   <div class="card profile-header">
-    <div class="avatar-lg">{initials(intern.name)}</div>
+    <div class="avatar-lg">{initials(intern.fullname)}</div>
     <div class="profile-info">
-      <h1>{intern.name}</h1>
+      <h1>{intern.fullname}</h1>
       <p class="role-tag">{intern.theme ?? 'Intern'}</p>
       <div class="meta-grid">
         <div><div class="ml">SCHOOL</div><div class="mv">{intern.school}</div></div>
@@ -53,14 +63,18 @@
     </div>
     <div class="header-actions">
       <button class="btn-msg">✉ Message</button>
-      <button class="btn-more">···</button>
+      <button class="btn-more">
+       <MoreHorizontal size={20} />
+      </button>
     </div>
   </div>
 
   <div class="main-grid">
     <!-- Theme card -->
     <div class="card theme-card">
-      <div class="theme-icon">Å</div>
+      <div class="theme-icon">
+  <Lightbulb size={22} />
+</div>
       <div class="theme-label">Internship Theme</div>
       <h2 class="theme-title">{intern.theme ?? 'Project Theme'}</h2>
       <p class="theme-desc">{intern.theme_desc ?? 'No description yet.'}</p>
@@ -76,7 +90,9 @@
     <div class="card">
       <div class="tasks-header">
         <h2 class="section-title">Tasks & Progress</h2>
-        <button class="btn-new">+ New Task</button>
+        <button class="btn-new" onclick={() => showTaskForm = true}>
+    + New Task
+</button>
       </div>
       <div class="kanban">
         <div class="kanban-col">
@@ -85,7 +101,10 @@
             <div class="task-card">
               <span class="pri {priorityClass(task.priority)}">{task.priority}</span>
               <p class="task-title">{task.title}</p>
-              {#if task.due_date}<div class="task-date">📅 {task.due_date}</div>{/if}
+              {#if task.due_date}<div class="task-date">
+  <CalendarDays size={15} />
+  <span>{task.due_date}</span>
+</div>{/if}
             </div>
           {:else}<p class="no-tasks">No tasks</p>{/each}
         </div>
@@ -106,14 +125,69 @@
             <div class="task-card">
               <span class="done-badge">DONE</span>
               <p class="task-title done-title">{task.title}</p>
-              {#if task.due_date}<div class="task-date green">✅ {task.due_date}</div>{/if}
+              {#if task.due_date}<div class="task-date green">
+  <CheckCircle2 size={15} />
+  <span>{task.due_date}</span>
+</div>{/if}
             </div>
           {:else}<p class="no-tasks">No tasks</p>{/each}
         </div>
       </div>
     </div>
   </div>
+{#if showTaskForm}
+<div class="task-overlay">
 
+    <div class="task-container">
+
+        <div class="task-header">
+            <h2>Add New Task</h2>
+
+            <button 
+                class="cancel-btn"
+                type="button"
+                onclick={() => showTaskForm = false}
+            >
+                Cancel
+            </button>
+        </div>
+
+
+        <form method="POST" action="?/addTask" class="task-form">
+
+            <label>Task Title</label>
+            <input 
+                name="title"
+                placeholder="Enter task title"
+                required
+            />
+
+
+            <label>Description</label>
+            <textarea
+                name="description"
+                placeholder="Enter task description">
+            </textarea>
+
+
+            <label>Priority</label>
+            <select name="priority">
+                <option value="HIGH">High</option>
+                <option value="NORMAL">Normal</option>
+                <option value="LOW">Low</option>
+            </select>
+
+
+            <button class="submit-btn" type="submit">
+                Add Task
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+{/if}
   <!-- Bottom stats -->
   <div class="bottom-grid">
     <div class="card dark-card">
@@ -123,7 +197,13 @@
     </div>
     <div class="card">
       <h3>Mentor Sentiment</h3>
-      <div class="stars">★★★★★</div>
+      <div class="stars">
+  <Star size={18} fill="currentColor" />
+  <Star size={18} fill="currentColor" />
+  <Star size={18} fill="currentColor" />
+  <Star size={18} fill="currentColor" />
+  <Star size={18} fill="currentColor" />
+</div>
       <p class="quote">"Great initiative, needs more testing coverage."</p>
       <div class="sent-stats">
         <div><div class="sv">14</div><div class="sl">PRS MERGED</div></div>
@@ -135,67 +215,516 @@
 </div>
 
 <style>
-  .page { max-width: 1200px; }
-  .card { background: white; border-radius: 14px; padding: 1.5rem; border: 1px solid #e5e7eb; margin-bottom: 1rem; }
+.page{
+    max-width:1200px;
+    margin:0 auto;
+    padding:24px;
+}
 
-  .profile-header { display: flex; gap: 1.5rem; align-items: flex-start; }
-  .avatar-lg { width: 100px; height: 100px; border-radius: 14px; background: #374151; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; flex-shrink: 0; }
-  .profile-info { flex: 1; }
-  .profile-info h1 { font-size: 1.8rem; font-weight: 800; color: #111827; }
-  .role-tag { color: #1e3a8a; font-weight: 600; margin-bottom: 1rem; }
-  .meta-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
-  .ml { font-size: 0.68rem; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; }
-  .mv { font-size: 0.9rem; font-weight: 600; color: #111827; margin-top: 0.2rem; }
-  .mlink { font-size: 0.9rem; color: #1e3a8a; font-weight: 600; }
-  .header-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
-  .btn-msg  { background: #1e3a8a; color: white; border: none; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
-  .btn-more { background: #f3f4f6; color: #374151; border: none; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; }
+.card{
+    background:#fff;
+    border-radius:14px;
+    padding:1.5rem;
+    border:1px solid #e5e7eb;
+    margin-bottom:1rem;
+}
 
-  .main-grid { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; }
+/* ================= HEADER ================= */
 
-  .theme-icon { width: 40px; height: 40px; background: #e0f2fe; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #0284c7; margin-bottom: 0.5rem; }
-  .theme-label { font-size: 0.75rem; font-weight: 700; color: #9ca3af; }
-  .theme-title { font-size: 1.1rem; font-weight: 800; color: #1e3a8a; margin: 0.4rem 0 0.75rem; }
-  .theme-desc  { font-size: 0.85rem; color: #6b7280; line-height: 1.6; margin-bottom: 1rem; }
-  .tech-label  { font-size: 0.68rem; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
-  .tech-tags   { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .tag { background: #f3f4f6; color: #374151; padding: 0.3rem 0.75rem; border-radius: 6px; font-size: 0.82rem; font-weight: 600; }
+.profile-header{
+    display:flex;
+    gap:1.5rem;
+    align-items:flex-start;
+}
 
-  .tasks-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
-  .section-title { font-size: 1.1rem; font-weight: 700; color: #111827; }
-  .btn-new { background: #1e3a8a; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+.avatar-lg{
+    width:100px;
+    height:100px;
+    border-radius:14px;
+    background:#374151;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.5rem;
+    font-weight:800;
+    flex-shrink:0;
+}
 
-  .kanban { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
-  .kanban-col { background: #f9fafb; border-radius: 10px; padding: 0.75rem; }
-  .col-head { font-size: 0.72rem; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; display: flex; justify-content: space-between; margin-bottom: 0.75rem; }
-  .col-count { width: 20px; height: 20px; border-radius: 50%; background: #e5e7eb; color: #374151; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; }
-  .col-count.blue  { background: #1e3a8a; color: white; }
-  .col-count.green { background: #059669; color: white; }
-  .task-card { background: white; border-radius: 8px; padding: 0.85rem; margin-bottom: 0.75rem; border: 1px solid #e5e7eb; }
-  .active-task { border-left: 3px solid #1e3a8a; }
-  .pri { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.68rem; font-weight: 700; margin-bottom: 0.5rem; }
-  .pri-high   { background: #fee2e2; color: #dc2626; }
-  .pri-normal { background: #d1fae5; color: #065f46; }
-  .pri-low    { background: #fef9c3; color: #92400e; }
-  .task-title { font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem; }
-  .task-desc  { font-size: 0.78rem; color: #6b7280; margin-bottom: 0.5rem; }
-  .task-date  { font-size: 0.75rem; color: #9ca3af; }
-  .task-date.green { color: #059669; }
-  .done-badge { display: inline-block; background: #d1fae5; color: #065f46; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.68rem; font-weight: 700; margin-bottom: 0.5rem; }
-  .done-title { text-decoration: line-through; color: #9ca3af; }
-  .prog-bar { height: 5px; background: #e5e7eb; border-radius: 99px; margin: 0.5rem 0; }
-  .prog-fill { height: 100%; background: #1e3a8a; border-radius: 99px; }
-  .no-tasks { font-size: 0.8rem; color: #9ca3af; text-align: center; padding: 0.5rem; }
+.profile-info{
+    flex:1;
+}
 
-  .bottom-grid { display: grid; grid-template-columns: 280px 1fr; gap: 1rem; }
-  .dark-card { background: #1e3a8a; color: white; }
-  .vel-label { font-size: 0.72rem; font-weight: 700; opacity: 0.7; letter-spacing: 0.08em; }
-  .vel-value { font-size: 2.5rem; font-weight: 800; margin: 0.5rem 0 0.25rem; }
-  .vel-unit  { font-size: 1rem; font-weight: 400; opacity: 0.7; }
-  .vel-delta { font-size: 0.85rem; color: #10b981; }
-  .stars { color: #f59e0b; font-size: 1.2rem; margin: 0.4rem 0; }
-  .quote { font-size: 0.82rem; color: #6b7280; font-style: italic; margin-bottom: 1rem; }
-  .sent-stats { display: flex; gap: 2rem; }
-  .sv { font-size: 1.5rem; font-weight: 800; color: #111827; }
-  .sl { font-size: 0.68rem; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; }
+.profile-info h1{
+    font-size:1.8rem;
+    font-weight:800;
+    color:#111827;
+}
+
+.role-tag{
+    color:#1e3a8a;
+    font-weight:600;
+    margin-bottom:1rem;
+}
+
+.meta-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1rem;
+}
+
+.ml{
+    font-size:.68rem;
+    font-weight:700;
+    color:#9ca3af;
+    letter-spacing:.08em;
+}
+
+.mv{
+    font-size:.9rem;
+    font-weight:600;
+    color:#111827;
+    margin-top:.2rem;
+}
+
+.mlink{
+    color:#1e3a8a;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.header-actions{
+    display:flex;
+    gap:.75rem;
+}
+
+/* ================= BUTTONS ================= */
+
+.btn-msg,
+.btn-more,
+.btn-new{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.btn-msg{
+    background:#1e3a8a;
+    color:white;
+    border:none;
+    padding:.7rem 1.25rem;
+    border-radius:10px;
+}
+
+.btn-msg:hover{
+    background:#1d4ed8;
+}
+
+.btn-more{
+    width:44px;
+    height:44px;
+    background:#f3f4f6;
+    border:none;
+    border-radius:10px;
+}
+
+.btn-more:hover{
+    background:#e5e7eb;
+}
+
+.btn-new{
+    background:#1e3a8a;
+    color:white;
+    border:none;
+    padding:.6rem 1rem;
+    border-radius:8px;
+}
+
+/* ================= MAIN ================= */
+
+.main-grid{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:1rem;
+}
+
+/* ================= THEME ================= */
+
+.theme-icon{
+    width:48px;
+    height:48px;
+    border-radius:12px;
+    background:#e0f2fe;
+    color:#0284c7;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:1rem;
+}
+
+.theme-label{
+    font-size:.75rem;
+    font-weight:700;
+    color:#9ca3af;
+}
+
+.theme-title{
+    font-size:1.15rem;
+    font-weight:800;
+    color:#1e3a8a;
+    margin:.4rem 0 .75rem;
+}
+
+.theme-desc{
+    font-size:.85rem;
+    color:#6b7280;
+    line-height:1.6;
+    margin-bottom:1rem;
+}
+
+.tech-label{
+    font-size:.68rem;
+    font-weight:700;
+    color:#9ca3af;
+    letter-spacing:.08em;
+    margin-bottom:.5rem;
+}
+
+.tech-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+}
+
+.tag{
+    background:#f3f4f6;
+    color:#374151;
+    padding:.35rem .75rem;
+    border-radius:6px;
+    font-size:.82rem;
+    font-weight:600;
+}
+
+/* ================= TASKS ================= */
+
+.tasks-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:1rem;
+}
+
+.section-title{
+    font-size:1.1rem;
+    font-weight:700;
+}
+
+.kanban{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1rem;
+}
+
+.kanban-col{
+    background:#f9fafb;
+    border-radius:10px;
+    padding:.75rem;
+}
+.task-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+
+.task-container {
+    width: 450px;
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+
+.task-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+
+.task-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+
+.task-form label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+
+.task-form input,
+.task-form textarea,
+.task-form select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+
+.task-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+
+.task-form input:focus,
+.task-form textarea:focus,
+.task-form select:focus {
+    border-color: #1e3a8a;
+}
+
+
+.submit-btn {
+    margin-top: 10px;
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+
+.submit-btn:hover {
+    background: #1d4ed8;
+}
+
+
+.cancel-btn {
+    background: #f3f4f6;
+    color: #374151;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+
+.cancel-btn:hover {
+    background: #e5e7eb;
+}
+
+.col-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:.8rem;
+    font-size:.72rem;
+    font-weight:700;
+    color:#9ca3af;
+}
+
+.col-count{
+    width:22px;
+    height:22px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:50%;
+    background:#e5e7eb;
+    font-size:.72rem;
+}
+
+.blue{
+    background:#1e3a8a;
+    color:white;
+}
+
+.green{
+    background:#059669;
+    color:white;
+}
+
+.task-card{
+    background:white;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    padding:.85rem;
+    margin-bottom:.8rem;
+}
+
+.active-task{
+    border-left:4px solid #1e3a8a;
+}
+
+.pri{
+    display:inline-block;
+    padding:.2rem .6rem;
+    border-radius:20px;
+    font-size:.68rem;
+    font-weight:700;
+    margin-bottom:.5rem;
+}
+
+.pri-high{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+.pri-normal{
+    background:#d1fae5;
+    color:#065f46;
+}
+
+.pri-low{
+    background:#fef9c3;
+    color:#92400e;
+}
+
+.task-title{
+    font-weight:600;
+    margin-bottom:.4rem;
+}
+
+.task-desc{
+    color:#6b7280;
+    font-size:.82rem;
+}
+
+/* Lucide Calendar & Check */
+
+.task-date{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-top:.5rem;
+    color:#6b7280;
+    font-size:.78rem;
+}
+
+.task-date.green{
+    color:#059669;
+}
+
+.done-badge{
+    display:inline-block;
+    background:#d1fae5;
+    color:#065f46;
+    padding:.2rem .6rem;
+    border-radius:999px;
+    font-size:.68rem;
+    font-weight:700;
+    margin-bottom:.5rem;
+}
+
+.done-title{
+    text-decoration:line-through;
+    color:#9ca3af;
+}
+
+.prog-bar{
+    height:6px;
+    background:#e5e7eb;
+    border-radius:999px;
+    margin-top:.7rem;
+}
+
+.prog-fill{
+    height:100%;
+    background:#1e3a8a;
+    border-radius:999px;
+}
+
+.no-tasks{
+    text-align:center;
+    color:#9ca3af;
+    padding:1rem;
+}
+
+/* ================= BOTTOM ================= */
+
+.bottom-grid{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    gap:1rem;
+}
+
+.dark-card{
+    background:#1e3a8a;
+    color:white;
+}
+
+.vel-label{
+    font-size:.72rem;
+    opacity:.7;
+}
+
+.vel-value{
+    font-size:2.5rem;
+    font-weight:800;
+}
+
+.vel-unit{
+    font-size:1rem;
+}
+
+.vel-delta{
+    color:#34d399;
+}
+
+/* Lucide Stars */
+
+.stars{
+    display:flex;
+    gap:6px;
+    color:#f59e0b;
+    margin:.6rem 0;
+}
+
+.quote{
+    color:#6b7280;
+    font-style:italic;
+    margin-bottom:1rem;
+}
+
+.sent-stats{
+    display:flex;
+    gap:2rem;
+}
+
+.sv{
+    font-size:1.5rem;
+    font-weight:800;
+}
+
+.sl{
+    font-size:.68rem;
+    color:#9ca3af;
+    letter-spacing:.08em;
+}
 </style>

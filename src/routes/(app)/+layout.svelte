@@ -1,5 +1,28 @@
 <script>
-	let { children } = $props();
+    import Sidebar from '$lib/components/dashboard/Sidebar.svelte';
+    let { children } = $props();
 </script>
 
-{@render children()}
+<div class="layout">
+
+    <Sidebar />
+
+    <main class="content">
+        {@render children()}
+    </main>
+
+</div>
+
+
+<style>
+    .layout {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .content {
+        flex: 1;
+      
+        padding: 30px;
+    }
+</style>

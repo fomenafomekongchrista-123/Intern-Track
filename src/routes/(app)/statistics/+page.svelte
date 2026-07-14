@@ -1,4 +1,5 @@
 <script>
+
   let { data } = $props();
   let { overview, bySchool, byStatus, byCohort, topMentors } = data;
 
@@ -11,6 +12,7 @@
 </script>
 
 <div class="page">
+ 
   <div class="page-header">
     <div>
       <h1>Statistics</h1>
@@ -26,7 +28,7 @@
       { label:'Onboarding',     value: overview.onboarding,           color:'#f59e0b', sub:'Just started' },
       { label:'Total Mentors',  value: overview.total_mentors,        color:'#0891b2', sub:'Active mentors' },
       { label:'Avg. Progress',  value:`${overview.avg_progress ?? 0}%`, color:'#dc2626', sub:'Across all interns' },
-    ] as card}
+    ] as card(card)}
       <div class="stat-card" style="border-top: 3px solid {card.color}">
         <div class="stat-label">{card.label}</div>
         <div class="stat-value" style="color:{card.color}">{card.value}</div>
@@ -41,7 +43,7 @@
       <h3 class="chart-title">Interns by School</h3>
       <p class="chart-sub">Top institutions represented</p>
       <div class="bar-chart">
-        {#each bySchool as s}
+        {#each bySchool as s(s)}
           <div class="bar-row">
             <div class="bar-label">{s.school}</div>
             <div class="bar-track"><div class="bar-fill" style="width:{(s.count/maxSchool)*100}%"></div></div>
@@ -69,7 +71,7 @@
               offset += pct;
               return { ...s, dash, gap, rot, color: STATUS_COLORS[s.status] ?? '#9ca3af' };
             });
-          })() as seg}
+          })() as seg(seg)}
             <circle cx="60" cy="60" r="45" fill="none"
               stroke={seg.color} stroke-width="18"
               stroke-dasharray="{seg.dash} {seg.gap}"
@@ -80,7 +82,7 @@
           <text x="60" y="68" text-anchor="middle" font-size="7" fill="#9ca3af">TOTAL</text>
         </svg>
         <div class="legend">
-          {#each byStatus as s}
+          {#each byStatus as s(s)}
             <div class="legend-item">
               <span class="ldot" style="background:{STATUS_COLORS[s.status] ?? '#9ca3af'}"></span>
               <span class="llabel">{s.status}</span>
@@ -96,7 +98,7 @@
       <h3 class="chart-title">Interns per Cohort</h3>
       <p class="chart-sub">Year-over-year intake</p>
       <div class="cohort-chart">
-        {#each byCohort as c}
+        {#each byCohort as c(c)}
           <div class="cohort-col">
             <div class="cohort-val">{c.count}</div>
             <div class="cohort-bar-wrap">
@@ -113,7 +115,7 @@
       <h3 class="chart-title">Mentor Performance</h3>
       <p class="chart-sub">Intern allocation and avg. progress</p>
       <div class="mentor-list">
-        {#each topMentors as m, i}
+        {#each topMentors as m, i (m)}
           <div class="mentor-row">
             <div class="mrank">#{i+1}</div>
             <div class="mavatar">{m.name.split(' ').map(n=>n[0]).join('')}</div>

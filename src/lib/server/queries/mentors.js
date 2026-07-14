@@ -7,7 +7,7 @@ export async function getAllMentors() {
     return await db.all(`
         SELECT
             m.*,
-            u.name,
+            u.fullname,
             u.email,
             (
                 SELECT COUNT(*)
@@ -24,7 +24,7 @@ export async function getMentorByUserId(userId) {
     `
     SELECT
       m.*,
-      u.name,
+      u.fullname,
       u.email
     FROM mentors m
     JOIN users u ON u.id = m.user_id

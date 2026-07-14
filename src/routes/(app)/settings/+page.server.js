@@ -1,8 +1,11 @@
 import { fail } from '@sveltejs/kit';
-import { findUserById, updateUser } from '$lib/server/queries/users.js';
-import bcrypt from 'bcryptjs';
-import { db } from '$lib/server/db.js';
+import { getDb } from '$lib/server/db.js';
+import {
+	findUserById,
+	updateUser
+} from '$lib/server/queries/user.js';
 
+import bcrypt from 'bcryptjs';
 
 export async function load({ locals }) {
 
@@ -19,134 +22,96 @@ export async function load({ locals }) {
 	};
 }
 
-
-
 export const actions = {
 
-	// Update profile information
 	updateProfile: async ({ request, locals }) => {
 
-		const data = await request.formData();
+		const form = await request.formData();
 
-		const name = data.get('name')?.trim();
-		const email = data.get('email')?.trim();
+		const fullname = form.get('fullname')?.trim();
+		const email = form.get('email')?.trim();
 
-
-		if (!name || !email) {
+		if (!fullname || !email) {
 			return fail(400, {
-				profileError: 'Name and email are required'
+				profileError: 'Full name and email are required.'
 			});
 		}
-
 
 		await updateUser({
 			id: locals.user.id,
-			name,
+			fullname,
 			email
 		});
 
-
 		return {
-			profileSuccess: 'Profile updated successfully'
+			profileSuccess: 'Profile updated successfully.'
 		};
 	},
 
-
-
-	// Update password
 	updatePassword: async ({ request, locals }) => {
 
-		const data = await request.formData();
+		const db = await getDb();
 
-		const current = data.get('current_password');
-		const newPass = data.get('new_password');
-		const confirmPass = data.get('confirm_password');
+		const form = await request.formData();
 
+		const current = form.get('current_password');
+		const newPassword = form.get('new_password');
+		const confirm = form.get('confirm_password');
 
-		if (!current || !newPass || !confirmPass) {
-
+		if (!current || !newPassword || !confirm) {
 			return fail(400, {
-				passError: 'All password fields are required'
+				passError: 'All password fields are required.'
 			});
 		}
 
-
-
-		if (newPass !== confirmPass) {
-
+		if (newPassword !== confirm) {
 			return fail(400, {
-				passError: 'New passwords do not match'
+				passError: 'Passwords do not match.'
 			});
 		}
 
-
-
-		if (newPass.length < 6) {
-
+		if (newPassword.length < 6) {
 			return fail(400, {
-				passError: 'Password must be at least 6 characters'
+				passError: 'Password must contain at least 6 characters.'
 			});
 		}
 
-
-
-		// Get current user from database
-		const user = await db.get(
-			`SELECT * FROM users WHERE id = ?`,
-			[
-				locals.user.id
-			]
-		);
-
-
+		const user = await findUserById(locals.user.id);
 
 		if (!user) {
-
 			return fail(404, {
-				passError: 'User not found'
+				passError: 'User not found.'
 			});
 		}
 
-
-
-		// Check old password
 		const valid = await bcrypt.compare(
 			current,
 			user.password
 		);
 
-
-
 		if (!valid) {
-
 			return fail(400, {
-				passError: 'Current password is incorrect'
+				passError: 'Current password is incorrect.'
 			});
 		}
 
-
-
-		// Hash new password
 		const hashed = await bcrypt.hash(
-			newPass,
+			newPassword,
 			10
 		);
 
-
-
-		// Save new password
 		await db.run(
-			`UPDATE users SET password = ? WHERE id = ?`,
+			`UPDATE users
+			 SET password = ?
+			 WHERE id = ?`,
 			[
 				hashed,
 				locals.user.id
 			]
 		);
 
-
-
 		return {
-			passSuccess: 'Password updated successfully'
+			passSuccess: 'Password updated successfully.'
 		};
 	}
 

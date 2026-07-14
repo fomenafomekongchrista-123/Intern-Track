@@ -3,10 +3,25 @@
 	display: flex;
 	min-height: 100vh;
 }
+.search-box{
+  flex:1;
+}
+
+.search-box input{
+  width:100%;
+  max-width:350px;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#eef2ff;
+}
+
 
 .content {
 	flex: 1;
-	background: #f8f9ff;
+	background: #fcfcfd;
+  margin-left: 40px;
+    padding: 30px;
 }
 .title {
   font-size: 48px;

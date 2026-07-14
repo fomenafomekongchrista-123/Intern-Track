@@ -93,7 +93,7 @@
         { label:'Report submitted',      desc:'When an intern submits a report for review' },
         { label:'Upcoming deadlines',    desc:'48 hours before a task deadline' },
         { label:'System announcements',  desc:'Platform updates and maintenance notices' },
-      ] as n}
+      ] as n(n)}
         <div class="notif-row">
           <div>
             <div class="notif-label">{n.label}</div>
