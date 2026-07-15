@@ -29,14 +29,26 @@ if (!res.ok) {
   loading=false;
   return;
 }
-const currentRole = data.role?.toLowerCase();;
-if (currentRole === 'admin') {
-  goto('/dashboard1');
-} else if (currentRole === 'mentor' || currentRole ==='supervisor') {
-  goto('/mentors');
-} else {
-  goto('/intern-space');
+const currentRole = data.role?.toLowerCase();
+
+switch(currentRole) {
+
+  case 'admin':
+    goto('/dashboard1');
+    break;
+
+  case 'mentor':
+    goto('/mentors');
+    break;
+
+  case 'intern':
+    goto('/intern-space');
+    break;
+
+  default:
+    error = "Invalid user role.";
 }
+
 
     } catch (err) {
       error = 'An unexpected error occurred. Please try again.';

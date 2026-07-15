@@ -1,4 +1,8 @@
 <script>
+ 
+  let selectedFile = null;
+  let uploading = false;
+
   let tasks = [
     {
       title: 'Finalize User Interview Synthesis',
@@ -29,6 +33,43 @@
       completed: false
     }
   ];
+
+  function chooseFile(event) {
+    selectedFile = event.target.files[0];
+  }
+
+  async function submitReport() {
+    if (!selectedFile) {
+      alert("Please select a PDF or DOCX file.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("report", selectedFile);
+
+    uploading = true;
+
+    try {
+      const response = await fetch("/api/reports/upload", {
+        method: "POST",
+        body: formData
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert("Report uploaded successfully!");
+        selectedFile = null;
+      } else {
+        alert(result.error);
+      }
+    } catch (err) {
+      alert("Upload failed.");
+      console.error(err);
+    }
+
+    uploading = false;
+  }
 </script>
 
 <div class="page">
@@ -113,17 +154,33 @@
           Submit your final internship summary and case studies.
         </p>
 
-        <div class="upload-box">
-          <span>☁️</span>
-          <h3>Drag and drop file</h3>
-          <p>PDF or DOCX (max 25MB)</p>
-        </div>
+        <input
+  id="report"
+  type="file"
+  accept=".pdf,.doc,.docx"
+  hidden
+  on:change={chooseFile}
+/>
 
-        <button class="submit-btn">
-          Submit Report
-        </button>
+<label class="upload-box" for="report">
+  <span>☁️</span>
 
-      </div>
+  {#if selectedFile}
+    <h3>{selectedFile.name}</h3>
+    <p>Click to choose another file</p>
+  {:else}
+    <h3>Drag & Drop File</h3>
+    <p>PDF or DOCX (Max 25MB)</p>
+  {/if}
+</label>
+
+<button
+  class="submit-btn"
+  on:click={submitReport}
+  disabled={uploading}
+>
+  {uploading ? "Uploading..." : "Submit Report"}
+</button>
     </div>
 
     <!-- Right -->
@@ -361,8 +418,12 @@
     border-radius: 12px;
     text-align: center;
     width: 70%;
+     cursor: pointer;
+    border: 2px dashed #d1d5db;
   }
-
+  .upload-box:hover {
+  border-color: #1d4ed8;
+}
   .upload-box span {
     font-size: 1rem;
   }

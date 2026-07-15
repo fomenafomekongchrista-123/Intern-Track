@@ -10,7 +10,9 @@
   } from 'lucide-svelte';
 
   let { data } = $props();
+  let reports =data.reports
 </script>
+
 <div class="page">
     <div class="search-box">
     <Search size={18} />

@@ -17,6 +17,8 @@
 	let user = $derived(data?.user ?? {});
 
   let activeTab = $state('all');
+  let selectedFile = $state(null);
+  let uploading = $state(false);
 
   const completed = $derived(
     tasks.filter((t) => t.status === 'DONE')
@@ -84,6 +86,81 @@
       .toUpperCase()
       .slice(0, 2);
   }
+  function chooseFile(event) {
+	selectedFile = event.target.files[0];
+}
+
+async function submitReport() {
+
+	if (!selectedFile) {
+		alert("Please select a report first.");
+		return;
+	}
+
+	const formData = new FormData();
+
+	formData.append(
+		"report",
+		selectedFile
+	);
+
+	uploading = true;
+
+
+	try {
+
+		const res = await fetch(
+			"/api/reports/upload",
+			{
+				method: "POST",
+				body: formData
+			}
+		);
+
+
+		const result = await res.json();
+
+
+		if (!res.ok) {
+
+			alert(
+				result.error ?? "Upload failed"
+			);
+
+			return;
+
+		}
+
+
+		alert(
+			"Report uploaded successfully!"
+		);
+
+
+		selectedFile = null;
+
+
+	}
+	catch(error) {
+
+		console.error(
+			error
+		);
+
+		alert(
+			"Upload failed."
+		);
+
+	}
+
+	finally {
+
+		// Always return button to normal state
+		uploading = false;
+
+	}
+
+}
 </script>
 
 <div class="intern-space">
@@ -198,23 +275,56 @@
             Submit your internship report.
           </p>
 
-          <div class="upload-zone">
-            <Upload size={35} />
+          <input
+	id="reportFile"
+	type="file"
+	accept=".pdf,.doc,.docx"
+	hidden
+	onchange={chooseFile}
+/>
 
-            <div class="upload-text">
-              Drag & Drop File
-            </div>
+<label
+	for="reportFile"
+	class="upload-zone"
+>
 
-            <div class="upload-sub">
-              PDF or DOCX (Max 25MB)
-            </div>
-          </div>
+	<Upload size={35} />
 
-          <button  type="submit" class="btn-submit">
-            Submit Report
-          </button>
-        </div>
+	{#if selectedFile}
 
+		<div class="upload-text">
+			{selectedFile.name}
+		</div>
+
+		<div class="upload-sub">
+			Click to choose another file
+		</div>
+
+	{:else}
+
+		<div class="upload-text">
+			Click to choose report
+		</div>
+
+		<div class="upload-sub">
+			PDF or DOCX (Max 25MB)
+		</div>
+
+	{/if}
+
+</label>
+
+<button
+	class="btn-submit"
+	onclick={submitReport}
+	disabled={uploading}
+>
+
+	{uploading ? "Uploading..." : "Submit Report"}
+
+</button>
+
+      </div>
       </div>
 
       <!-- TASKS -->
@@ -305,7 +415,7 @@
             You completed
             {completed.length}
             tasks so far.
-          </div>
+          
         </div>
 
       </div>
@@ -337,7 +447,7 @@
     justify-content: space-between;
     align-items: center;
   }
- 
+
   .brand {
     font-weight: 700;
     font-size: 1.2rem;
@@ -390,20 +500,31 @@
     background: #10b981;
   }
 
-  .content-grid {
+.content-grid {
     display: grid;
     grid-template-columns: 320px 1fr;
-    gap: 1.5rem;
-  }
+    gap: 2rem;
+    align-items: start;
+}
 
+.left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.tasks-card {
+    min-height: 400px;
+}
   .card {
     background: white;
     border-radius: 14px;
     padding: 1.5rem;
-    border: 1px solid rgb(71, 71, 221);
+    border: 1px solid rgb(145, 145, 233);
   }
-
-
+  .report-card{
+    height: fit-content;
+}
   .detail-item {
     display: flex;
     gap: 1rem;
@@ -411,11 +532,39 @@
   }
 
   .upload-zone {
+    margin-top: 1rem;
     border: 2px dashed #d1d5db;
     border-radius: 12px;
-    padding: 1.5rem;
+    padding: 2rem;
     text-align: center;
-  }
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+
+    min-height: 170px;
+    transition: .2s;
+}
+
+.upload-zone:hover {
+    border-color: #1a3daa;
+    background: #f8faff;
+}
+
+.upload-text {
+    font-weight: 600;
+    font-size: 1rem;
+    word-break: break-word;
+    text-align: center;
+}
+
+.upload-sub {
+    color: #6b7280;
+    font-size: .85rem;
+}
 
   .btn-submit {
     width: 100%;

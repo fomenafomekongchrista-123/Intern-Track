@@ -3,14 +3,14 @@
 <script>
 import {enhance} from '$app/forms';
 import {goto} from '$app/navigation';
-
-
- let { data,form } = $props();
- import {
+import {
     Search
   } from 'lucide-svelte';
 
 
+
+ let { data,form } = $props();
+ 
 let selectedYear=$state(data.filters?.year ||'all');
 let selectedMentor=$state(data.filters?.mentor_id ||'all');
 let selectedStatus=$state(data.filters?.status ||'all');
@@ -106,15 +106,25 @@ function status(status){
         <label for="name">End Date</label>
         <input type="date" name="end_date" placeholder="Enter the end date">
       </div>
-      <div class="field">
-        <label for="name">Mentor</label>
-        <select name="mentor_id" id="">
-          <option value="">No mentor yet</option>
-          {#each mentors as mentor(mentor.id)}
-          <option value="{mentor.id}">{mentor.name}</option>
-          {/each}
-        </select>
-        </div>
+     <div class="field">
+    <label for="mentor_id">Mentor</label>
+
+    <select name="mentor_id" id="mentor_id">
+
+        <option value="">
+            No mentor yet
+        </option>
+
+        {#each mentors as mentor (mentor.id)}
+
+            <option value={mentor.id}>
+                {mentor.fullname}
+            </option>
+
+        {/each}
+
+    </select>
+</div>
 
       <div class="field">
         <label for="name">Status</label>

@@ -2,9 +2,13 @@ import { fail } from '@sveltejs/kit';
 import { getDb } from '$lib/server/db.js';
 import bcrypt from 'bcryptjs';
 
-export async function load() {
+
+export async function load({ locals }) {
+
 	const db = await getDb();
 
+
+	// Get interns
 	const interns = await db.all(`
 		SELECT
 			i.*,
@@ -20,40 +24,67 @@ export async function load() {
 			ON m.user_id = mu.id
 		ORDER BY u.fullname
 	`);
+		const mentors = await db.all(`
+    SELECT
+        mentors.id,
+        users.fullname,
+        users.email
+    FROM mentors
+    JOIN users
+        ON mentors.user_id = users.id
+    WHERE users.role = 'mentor'
+    ORDER BY users.fullname ASC
+`);
 
-	return {
-		interns
-	};
-}
+	// Get current user's tasks (if logged in)
+	let tasks = [];
 
-export async function load({ locals }) {
+	if (locals.user) {
 
-    const db = await getDb();
+		const intern = await db.get(
+    `
+    SELECT id
+    FROM interns
+    WHERE user_id = ?
+    `,
+    [locals.user.id]
+);
 
 
-    const internId = locals.user.id;
+if (intern) {
 
-
-    const tasks = await db.all(
+    tasks = await db.all(
         `
         SELECT *
         FROM tasks
         WHERE intern_id = ?
         ORDER BY created_at DESC
         `,
-        [internId]
+        [intern.id]
     );
 
-
-    return {
-        tasks
-    };
 }
+
+	}
+
+
+	return {
+    interns,
+    mentors,
+    tasks
+};
+}
+
+
+
 export const actions = {
+
 	default: async ({ request }) => {
+
 		const db = await getDb();
 
 		const formData = await request.formData();
+
 
 		const fullname = formData.get('name');
 		const email = formData.get('email');
@@ -66,25 +97,27 @@ export const actions = {
 
 
 		if (!fullname || !email || !school || !start_date || !end_date) {
+
 			return fail(400, {
 				error: 'Required fields are missing'
 			});
+
 		}
+
 
 
 		try {
 
-			// Temporary password for new intern
 			const temporaryPassword = '123456';
 
-			// Hash password before saving
+
 			const hashedPassword = await bcrypt.hash(
 				temporaryPassword,
 				10
 			);
 
 
-			// Create user account
+
 			const result = await db.run(
 				`
 				INSERT INTO users
@@ -101,10 +134,11 @@ export const actions = {
 			);
 
 
+
 			const user_id = result.lastID;
 
 
-			// Create intern profile
+
 			await db.run(
 				`
 				INSERT INTO interns
@@ -133,17 +167,23 @@ export const actions = {
 			);
 
 
+
 			return {
 				success: true
 			};
 
 
 		} catch (err) {
+
 			console.error(err);
+
 
 			return fail(500, {
 				error: err.message
 			});
+
 		}
+
 	}
+
 };

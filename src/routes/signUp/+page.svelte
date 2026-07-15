@@ -1,14 +1,12 @@
 <script>
 	import { goto } from '$app/navigation';
 	import {
-		User,
-		Eye,
-		EyeOff,
-		GraduationCap,
-		UserCog,
-		ShieldCheck
-	} from 'lucide-svelte';
-
+	User,
+	Eye,
+	EyeOff,
+	GraduationCap,
+	UserCog
+} from 'lucide-svelte';
 	let username = $state('');
 	let email = $state('');
 	let fullname = $state('');
@@ -19,22 +17,17 @@
 	let error = $state('');
 
 	const roles = [
-		{
-			value: 'intern',
-			label: 'Intern',
-			icon: GraduationCap
-		},
-		{
-			value: 'mentor',
-			label: 'Mentor',
-			icon: UserCog
-		},
-		{
-			value: 'admin',
-			label: 'Admin',
-			icon: ShieldCheck
-		}
-	];
+	{
+		value: 'intern',
+		label: 'Intern',
+		icon: GraduationCap
+	},
+	{
+		value: 'mentor',
+		label: 'Mentor',
+		icon: UserCog
+	}
+];
 
 	async function handleSignUp(event) {
 		event.preventDefault();

@@ -21,10 +21,9 @@ export async function POST({ request }) {
 	}
 
 
-	const userRole = ['intern', 'mentor', 'admin'].includes(role)
-		? role
-		: 'intern';
-
+	const userRole = ['intern', 'mentor'].includes(role)
+    ? role
+    : 'intern';
 
 	try {
 
@@ -62,10 +61,12 @@ export async function POST({ request }) {
 		const hashedPassword = await bcrypt.hash(password, 10);
 
 
-		await db.run(
-	`INSERT INTO users 
+		const result = await db.run(
+	`
+	INSERT INTO users
 	(user_name, fullname, email, password, role)
-	VALUES (?, ?, ?, ?, ?)`,
+	VALUES (?, ?, ?, ?, ?)
+	`,
 	[
 		username,
 		fullname,
@@ -74,6 +75,22 @@ export async function POST({ request }) {
 		userRole
 	]
 );
+
+const userId = result.lastID;
+
+// Automatically create mentor profile
+if (userRole === 'mentor') {
+
+	await db.run(
+		`
+		INSERT INTO mentors
+		(user_id)
+		VALUES (?)
+		`,
+		[userId]
+	);
+
+}
 
 
 		return json({
